@@ -16,3 +16,6 @@ venv/
 *.pt
 *.pth
 runs/
+
+# Tahmin dosyaları (yeniden üretilebilir)
+results/*_preds.json
