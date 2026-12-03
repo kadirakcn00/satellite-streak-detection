@@ -43,7 +43,3 @@ python3 sim/make_dataset.py --n 5000 --out data/dataset # veri seti
 python3 sim/dataset_report.py --data data/dataset       # doğrulama + istatistik
 python3 detect/hough_baseline.py --split test           # Hough değerlendirmesi
 ```
-
-## Konum
-
-Simülasyon gözlem konumu: DAG, Karakaya Tepe, Erzurum (~3170 m)
