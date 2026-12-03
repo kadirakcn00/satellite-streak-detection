@@ -12,7 +12,7 @@ Simüle teleskop → sentetik gökyüzü görüntüleri (otomatik etiketli)
 
 | Adım | İçerik | Durum |
 |---|---|---|
-| 1 | Sentetik görüntü üretici (arka plan, gürültü, yıldızlar, uydu izleri, şaşırtmacalar, otomatik etiket) | 🚧 Devam ediyor |
+| 1 | Sentetik görüntü üretici (arka plan, gürültü, yıldızlar, uydu izleri, şaşırtmacalar, otomatik etiket) + 5000 görüntülük veri seti | ✅ |
 | 2 | Tespit: klasik baseline (Hough) + derin öğrenme modeli, karşılaştırma | ⏳ |
 | 3 | TLE/SGP4 ile uydu kimliği ve yörünge tahmini | ⏳ |
 | 4 | Gerçek arşiv görüntüleriyle test | ⏳ |
@@ -26,7 +26,7 @@ Her görüntü fiziksel katmanların toplamıdır: gökyüzü arka planı, Gauss
 
 ### Rastgeleleştirme
 
-Her görüntünün parametreleri [`sim/config.yaml`](sim/config.yaml) içindeki aralıklardan örneklenir: gökyüzü parlaklığı, eğim, okuma gürültüsü, seeing (PSF FWHM), yıldız sayısı ve iz sayısı (0–3). İz parlaklığı piksel başına tepe SNR olarak tanımlanır ve 1–20 arasında log-uniform örneklenir, böylece zor (sönük) örnekler veri setinde bol bulunur. İzler görüntü kenarından taşabilir; görünen kısım etiketlenir ve `truncated` olarak işaretlenir. Görüntülerin yaklaşık %25'inde hiç iz yoktur.
+Her görüntünün parametreleri [`sim/config.yaml`](sim/config.yaml) içindeki aralıklardan örneklenir: gökyüzü parlaklığı, eğim, okuma gürültüsü, seeing (PSF FWHM), yıldız sayısı ve iz sayısı (0–3). İz parlaklığı piksel başına tepe SNR olarak tanımlanır ve 1–50 arasında log-uniform örneklenir (meteor ve uçak aralıklarıyla örtüşür, böylece model "parlaksa uydu değildir" gibi bir kısayol öğrenemez), böylece zor (sönük) örnekler veri setinde bol bulunur. İzler görüntü kenarından taşabilir; görünen kısım etiketlenir ve `truncated` olarak işaretlenir. Görüntülerin yaklaşık %25'inde hiç iz yoktur.
 
 ![Rastgele örnekler](docs/step1_2_grid.png)
 
@@ -66,6 +66,33 @@ python3 sim/sky_sim.py --seed 0 --n 12 --grid          # 12 rastgele görüntü 
 python3 sim/sky_sim.py --snr-strip                     # SNR karşılaştırması
 python3 sim/sky_sim.py --gallery                       # sınıf galerisi
 ```
+
+## Veri seti
+
+5000 görüntü (train 4000 / val 500 / test 500) yaklaşık 50 saniyede üretilir. Her split ayrı bir seed aralığından üretildiği için aynı sahne iki split'e birden düşemez.
+
+```bash
+python3 sim/make_dataset.py --n 5000 --out data/dataset
+python3 sim/dataset_report.py --data data/dataset --docs docs
+```
+
+| Klasör | Format | Kullanım |
+|---|---|---|
+| `raw/` | 16-bit PNG, elektron (kayıpsız) | U-Net, Hough |
+| `images/` | 8-bit PNG, asinh germeli | YOLO, görselleştirme |
+| `labels/` | YOLO-OBB (`sınıf x1 y1 … x4 y4`, normalize) | YOLO-OBB |
+| `masks_class/` | 8-bit PNG, sınıf id | U-Net (semantik segmentasyon) |
+| `masks_inst/` | 8-bit PNG, nesne id | Instance değerlendirmesi |
+| `meta/` | JSON | Uç noktalar, SNR, tüm sahne parametreleri |
+| `dataset.yaml` | Ultralytics | YOLO eğitimi |
+
+Uzun, ince ve çapraz izler için eksene hizalı kutular neredeyse boş kareler olur. Bu yüzden YOLO etiketleri **yönlendirilmiş kutu (OBB)** olarak üretilir. Aşağıdaki görselde etiketler diskten geri okunup çizilmiştir:
+
+![Veri seti doğrulaması](docs/step1_4_obb_check.png)
+
+![Veri seti istatistikleri](docs/step1_4_stats.png)
+
+Piksellerin %99'dan fazlası arka plan. Bu ciddi sınıf dengesizliği, segmentasyon modelinde ağırlıklı/Dice kaybı kullanmayı gerektirir.
 
 ## Gözlem konumu (simülasyon)
 

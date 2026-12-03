@@ -22,7 +22,8 @@ stars:
 trails:
   # 0, 1, 2, 3 iz bulunma olasılıkları (toplamı 1). %25 görüntüde iz yok.
   count_probs: [0.25, 0.45, 0.20, 0.10]
-  snr: [1.0, 20.0]         # piksel başına tepe SNR, log-uniform (sönük izler daha sık)
+  snr: [1.0, 50.0]         # piksel başına tepe SNR, log-uniform (sönük izler daha sık);
+                           # üst sınır meteor/uçakla örtüşsün: "parlaksa uydu değil" kısayolu olmasın
   length: [60, 1000]       # tam iz uzunluğu (piksel), log-uniform; görüntüden taşabilir
   min_visible: 40          # görüntü içinde kalan kısım bundan kısaysa yeniden örnekle
 
