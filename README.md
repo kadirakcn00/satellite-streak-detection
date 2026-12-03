@@ -32,11 +32,39 @@ Her görüntünün parametreleri [`sim/config.yaml`](sim/config.yaml) içindeki 
 
 ![SNR'a göre iz görünürlüğü](docs/step1_2_snr_strip.png)
 
+### Şaşırtmacalar
+
+Model yalnızca "parlak çizgi = uydu" diye öğrenmesin diye, uydu izine benzeyen ama uydu olmayan nesneler de üretilir. Bunlar uydu izlerinden bağımsız örneklenir, yani izsiz görüntülerde de bulunurlar.
+
+| Sınıf | Kaynağı | Görünüşü | Ayırt edici özellik |
+|---|---|---|---|
+| Uydu izi | Güneş ışığını yansıtan uydu | Düz, sabit parlaklık ve genişlik | — |
+| Meteor | Atmosferde yanan toz/taş | Kısa, çok parlak, parlaklığı iz boyunca yükselip söner | Değişken parlaklık, ortada kalınlaşma |
+| Uçak | Seyir ışıkları + strob | Paralel çizgiler, biri kesikli | Birden fazla paralel iz, periyodik yanıp sönme |
+| Kozmik ışın | Dedektöre çarpan yüksek enerjili parçacık | 1–10 piksellik keskin çizgicik | Optikten geçmez → PSF yok, çok keskin |
+| Sıcak piksel | Dedektör kusuru | Tek parlak piksel | Tek piksel, PSF yok |
+
+![Sınıf galerisi](docs/step1_3_gallery.png)
+
+![Şaşırtmacalı örnekler](docs/step1_3_grid.png)
+
+Her görüntü için kaydedilen etiketler:
+
+| Dosya | İçerik |
+|---|---|
+| `sky_XXXX.npy` | Ham görüntü (float32, elektron) |
+| `sky_XXXX.json` | Çizgisel nesneler (sınıf, uç noktalar, bbox, SNR, `truncated`), kozmik ışın ve sıcak piksel listeleri, sahne parametreleri |
+| `sky_XXXX_mask.png` | Instance maske (piksel değeri = nesne id) |
+| `sky_XXXX_class.png` | Sınıf maskesi (0 arka plan, 1 uydu, 2 meteor, 3 uçak, 4 kozmik ışın, 5 sıcak piksel) |
+
+![Doğrulama görseli](docs/step1_3_check.png)
+
 ```bash
 pip install -r requirements.txt
 python3 sim/sky_sim.py --seed 42                       # tek görüntü + doğrulama görseli
 python3 sim/sky_sim.py --seed 0 --n 12 --grid          # 12 rastgele görüntü + özet grid
 python3 sim/sky_sim.py --snr-strip                     # SNR karşılaştırması
+python3 sim/sky_sim.py --gallery                       # sınıf galerisi
 ```
 
 ## Gözlem konumu (simülasyon)

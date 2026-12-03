@@ -25,3 +25,34 @@ trails:
   snr: [1.0, 20.0]         # piksel başına tepe SNR, log-uniform (sönük izler daha sık)
   length: [60, 1000]       # tam iz uzunluğu (piksel), log-uniform; görüntüden taşabilir
   min_visible: 40          # görüntü içinde kalan kısım bundan kısaysa yeniden örnekle
+
+# ---------------------------------------------------------------------------
+# Şaşırtmacalar (Adım 1.3): modelin uydu izi sanmaması gereken şeyler.
+# Uydu izlerinden bağımsız örneklenir; yani izsiz görüntülerde de çıkabilirler.
+
+meteors:
+  prob: 0.15               # görüntüde meteor bulunma olasılığı
+  length: [30, 250]        # kısa (piksel), log-uniform
+  snr: [5, 60]             # parlak
+  shape_a: [1.0, 3.0]      # parlaklık profili t^a (1-t)^b: yavaş yükselip
+  shape_b: [0.4, 1.0]      #   sonunda patlayıp sönen ışık eğrisi
+  widen: [0.5, 1.5]        # en parlak yerde PSF ne kadar kalınlaşır (oran)
+
+airplanes:
+  prob: 0.08
+  length: [400, 1400]      # genelde kareyi boydan boya geçer
+  snr: [10, 80]
+  n_tracks: [1, 3]         # kanat ucu seyir ışıkları + strob: paralel çizgiler
+  separation: [4, 12]      # izler arası mesafe (piksel)
+  blink_period: [15, 60]   # strob ışığının iz boyunca tekrar aralığı (piksel)
+  duty: [0.1, 0.4]         # periyodun ne kadarında ışık yanık
+  steady_frac: [0.15, 0.5] # sürekli yanan ışıkların strob'a göre parlaklığı
+
+cosmic_rays:
+  count: [0, 40]           # pozlama süresiyle orantılı, görüntü başına
+  length: [1, 10]          # keskin, PSF'siz kısa çizgicikler (piksel)
+  amplitude: [400, 20000]  # e-, log-uniform
+
+hot_pixels:
+  count: [5, 60]
+  amplitude: [300, 8000]   # e-, log-uniform
