@@ -1,0 +1,27 @@
+# Sentetik görüntü üretici — rastgeleleştirme aralıkları
+# [a, b] -> her görüntü için bu aralıktan örneklenir, tek sayı -> sabit.
+
+image:
+  size: 512
+  saturation: 65000        # 16-bit dedektör doyumu (e-)
+
+sky:
+  level: [150, 900]        # gökyüzü arka planı (e-/piksel): karanlık gece .. ay ışığı
+  gradient: [0, 120]       # görüntü boyunca eğim (e-)
+  read_noise: [3, 10]      # okuma gürültüsü std (e-)
+
+seeing:
+  psf_fwhm: [2.0, 5.0]     # piksel; DAG gibi iyi bir sahada düşük uç
+
+stars:
+  count: [80, 600]         # alan yoğunluğu (Samanyolu'na yakın alanlar daha kalabalık)
+  flux_min: 300
+  flux_max: 3.0e5
+  power_index: [1.2, 1.8]
+
+trails:
+  # 0, 1, 2, 3 iz bulunma olasılıkları (toplamı 1). %25 görüntüde iz yok.
+  count_probs: [0.25, 0.45, 0.20, 0.10]
+  snr: [1.0, 20.0]         # piksel başına tepe SNR, log-uniform (sönük izler daha sık)
+  length: [60, 1000]       # tam iz uzunluğu (piksel), log-uniform; görüntüden taşabilir
+  min_visible: 40          # görüntü içinde kalan kısım bundan kısaysa yeniden örnekle

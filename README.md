@@ -24,9 +24,19 @@ Her görüntü fiziksel katmanların toplamıdır: gökyüzü arka planı, Gauss
 
 ![Adım 1.1 doğrulama](docs/step1_1_check.png)
 
+### Rastgeleleştirme
+
+Her görüntünün parametreleri [`sim/config.yaml`](sim/config.yaml) içindeki aralıklardan örneklenir: gökyüzü parlaklığı, eğim, okuma gürültüsü, seeing (PSF FWHM), yıldız sayısı ve iz sayısı (0–3). İz parlaklığı piksel başına tepe SNR olarak tanımlanır ve 1–20 arasında log-uniform örneklenir, böylece zor (sönük) örnekler veri setinde bol bulunur. İzler görüntü kenarından taşabilir; görünen kısım etiketlenir ve `truncated` olarak işaretlenir. Görüntülerin yaklaşık %25'inde hiç iz yoktur.
+
+![Rastgele örnekler](docs/step1_2_grid.png)
+
+![SNR'a göre iz görünürlüğü](docs/step1_2_snr_strip.png)
+
 ```bash
 pip install -r requirements.txt
-python3 sim/sky_sim.py --seed 42 --out data/sample
+python3 sim/sky_sim.py --seed 42                       # tek görüntü + doğrulama görseli
+python3 sim/sky_sim.py --seed 0 --n 12 --grid          # 12 rastgele görüntü + özet grid
+python3 sim/sky_sim.py --snr-strip                     # SNR karşılaştırması
 ```
 
 ## Gözlem konumu (simülasyon)
