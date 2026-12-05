@@ -2,6 +2,8 @@
 
 Teleskop görüntülerindeki uydu izlerini tespit eden, izi gerçek uydularla eşleştirip yörüngesini tahmin eden bir sistem.
 
+![Demo](docs/demo.gif)
+
 ```
 Simüle teleskop → etiketli sentetik görüntüler → tespit modeli → TLE/SGP4 eşleştirme → uydu kimliği + yörünge
 ```
@@ -49,4 +51,5 @@ python3 sim/dataset_report.py --data data/dataset       # doğrulama + istatisti
 python3 detect/hough_baseline.py --split test           # Hough değerlendirmesi
 python3 detect/train_yolo.py --epochs 60                # YOLO-OBB eğitimi (torch + ultralytics)
 python3 detect/yolo_predict.py --split test             # YOLO değerlendirmesi
+python3 detect/make_demo.py                             # demo GIF
 ```
