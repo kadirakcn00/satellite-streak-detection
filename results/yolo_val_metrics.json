@@ -1,0 +1,57 @@
+{
+  "images": 500,
+  "satellite_trails": 579,
+  "predictions": 548,
+  "tp": 504,
+  "fp_noise": 44,
+  "fp_confused": {
+    "meteor": 0,
+    "airplane": 0
+  },
+  "precision": 0.9197,
+  "recall": 0.8705,
+  "f1": 0.8944,
+  "false_alarm_rate_empty": 0.0,
+  "any_streak_recall": 0.8536,
+  "recall_by_snr": [
+    {
+      "snr_lo": 1,
+      "snr_hi": 2,
+      "n": 111,
+      "recall": 0.7657657657657657
+    },
+    {
+      "snr_lo": 2,
+      "snr_hi": 3,
+      "n": 65,
+      "recall": 0.8615384615384616
+    },
+    {
+      "snr_lo": 3,
+      "snr_hi": 5,
+      "n": 84,
+      "recall": 0.8809523809523809
+    },
+    {
+      "snr_lo": 5,
+      "snr_hi": 10,
+      "n": 96,
+      "recall": 0.9166666666666666
+    },
+    {
+      "snr_lo": 10,
+      "snr_hi": 20,
+      "n": 81,
+      "recall": 0.9012345679012346
+    },
+    {
+      "snr_lo": 20,
+      "snr_hi": 50,
+      "n": 142,
+      "recall": 0.9014084507042254
+    }
+  ],
+  "seconds_per_image": 0.0076,
+  "conf": 0.4,
+  "weights": "runs/obb/obb_n/weights/best.pt"
+}

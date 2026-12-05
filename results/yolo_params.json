@@ -1,0 +1,4 @@
+{
+  "conf": 0.25,
+  "weights": "runs/obb/obb_n/weights/best.pt"
+}

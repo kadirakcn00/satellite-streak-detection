@@ -11,7 +11,7 @@ Simüle teleskop → etiketli sentetik görüntüler → tespit modeli → TLE/S
 | Adım | İçerik | Durum |
 |---|---|---|
 | 1 | Sentetik görüntü üretici + 5000 görüntülük veri seti | ✅ |
-| 2 | Tespit: Hough baseline ✅ + YOLO-OBB, karşılaştırma | 🚧 |
+| 2 | Tespit: Hough baseline + YOLO-OBB, karşılaştırma | ✅ |
 | 3 | TLE/SGP4 ile uydu kimliği ve yörünge tahmini | ⏳ |
 | 4 | Gerçek arşiv görüntüleriyle test | ⏳ |
 | 5 | ROS 2 + Gazebo ile teleskop montürü ve uydu takibi | ⏳ |
@@ -30,9 +30,14 @@ Görüntüler fiziksel bir modelle üretilir: gökyüzü arka planı, PSF'li yı
 
 ## Tespit
 
-**Hough baseline** (test seti): precision 0.85, recall 0.97, F1 0.90, ~5 ms/görüntü. Uydu izlerini iyi buluyor ama meteor ve uçakları da uydu sanıyor; sınıf ayırt edemiyor.
+| Yöntem (test seti) | Precision | Recall | F1 | Meteor/uçak → "uydu" hatası |
+|---|---|---|---|---|
+| Hough (klasik) | 0.85 | **0.97** | 0.90 | 59 |
+| YOLO11n-OBB | **0.95** | 0.94 | **0.94** | **1** |
 
-![Hough boru hattı](docs/step2a_hough_pipeline.png)
+Hough düz çizgileri çok iyi buluyor ama ne olduklarını ayırt edemiyor; YOLO-OBB sınıf öğrendiği için yanlış alarmları üçte birine indiriyor.
+
+![Karşılaştırma](docs/step2_compare.png)
 
 ## Kullanım
 
@@ -42,4 +47,6 @@ python3 sim/sky_sim.py --seed 0 --n 12 --grid          # örnek görüntüler
 python3 sim/make_dataset.py --n 5000 --out data/dataset # veri seti
 python3 sim/dataset_report.py --data data/dataset       # doğrulama + istatistik
 python3 detect/hough_baseline.py --split test           # Hough değerlendirmesi
+python3 detect/train_yolo.py --epochs 60                # YOLO-OBB eğitimi (torch + ultralytics)
+python3 detect/yolo_predict.py --split test             # YOLO değerlendirmesi
 ```

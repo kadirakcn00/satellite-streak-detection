@@ -3,3 +3,7 @@ scipy>=1.8
 matplotlib>=3.5
 pyyaml>=5.4
 opencv-python>=4.5
+
+# Adım 2b (YOLO-OBB). CUDA'lı torch için:
+#   pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+ultralytics==8.3.40
