@@ -15,9 +15,19 @@ tle:
   cache_dir: data/orbit       # git dışı
   max_age_hours: 24           # bundan eski önbellek yeniden indirilir
 
-camera:                       # 3.2'de kullanılacak
+camera:
   size_px: 512
   pixel_scale_arcsec: 5.0     # 512 px x 5" = 0.71° görüş alanı
   exposure_s: 2.0
+  # Teleskop yıldızları takip eder (RA/Dec sabit): yıldızlar nokta, uydular iz.
+
+brightness:                   # 3.2: uydu parlaklığı -> izin SNR'ı (kaba model)
+  # TLE'de parlaklık yok; uyduları 1000 km'de tipik kadir (magnitude) ile
+  # varsayıp uzaklığa göre ölçekliyoruz: m = std_mag + 5 log10(uzaklık / 1000 km)
+  std_mag: 5.5
+  # Bu teleskop+kamerada 1 e-/s veren kadir. Starlink tepedeyken SNR ~20 olsun
+  # diye seçildi (bizim veri setinin orta aralığı).
+  zero_point: 18.8
+  snr_max: 80                 # çok yakın/parlak uydular doyuma gitmesin
 
 timezone_offset_h: 3        # grafiklerde yerel saat (UTC+3)

@@ -115,3 +115,41 @@ def constellation(name: str) -> str:
 def rough_period_min(sat) -> float:
     """Yörünge periyodu (dakika): ortalama hareketten. LEO ~90-130, GEO ~1436."""
     return 2 * np.pi / sat.model.no_kozai
+
+
+# --------------------------------------------------------------------------
+# Gök koordinatı -> kamera pikseli (Adım 3.2)
+# --------------------------------------------------------------------------
+def angular_sep_deg(ra1, dec1, ra2, dec2):
+    """İki gök noktası arasındaki açı (derece). Girdiler derece, numpy dizisi olabilir."""
+    ra1, dec1, ra2, dec2 = map(np.radians, (ra1, dec1, ra2, dec2))
+    c = np.sin(dec1) * np.sin(dec2) + np.cos(dec1) * np.cos(dec2) * np.cos(ra1 - ra2)
+    return np.degrees(np.arccos(np.clip(c, -1.0, 1.0)))
+
+
+def gnomonic(ra_deg, dec_deg, ra0_deg, dec0_deg):
+    """
+    Gnomonik (teğet düzlem) izdüşüm: gök küresindeki bir noktayı, küreye
+    (ra0, dec0) noktasında teğet olan düz bir düzleme küre merkezinden
+    yansıtır. Bir kamera sensörünün yaptığı tam olarak budur ve büyük daireler
+    (ör. uydunun gökteki yolu) düzlemde DÜZ ÇİZGİ olur.
+    Döner: (xi, eta) derece; xi doğuya, eta kuzeye doğru.
+    """
+    a, d = np.radians(ra_deg), np.radians(dec_deg)
+    a0, d0 = np.radians(ra0_deg), np.radians(dec0_deg)
+    cos_c = np.sin(d0) * np.sin(d) + np.cos(d0) * np.cos(d) * np.cos(a - a0)
+    xi = np.cos(d) * np.sin(a - a0) / cos_c
+    eta = (np.cos(d0) * np.sin(d) - np.sin(d0) * np.cos(d) * np.cos(a - a0)) / cos_c
+    return np.degrees(xi), np.degrees(eta)
+
+
+def sky_to_pixel(ra_deg, dec_deg, ra0_deg, dec0_deg, cam):
+    """
+    RA/Dec -> piksel (x, y). Görüntü merkezi = yönelim (ra0, dec0).
+    Astronomi geleneği: kuzey yukarı, doğu SOLA (gökyüzüne aşağıdan bakıyoruz).
+    Görüntüde y aşağı doğru arttığı için kuzey = küçük y.
+    """
+    xi, eta = gnomonic(ra_deg, dec_deg, ra0_deg, dec0_deg)
+    c = cam["size_px"] / 2.0
+    s = cam["pixel_scale_arcsec"] / 3600.0          # derece / piksel
+    return c - xi / s, c - eta / s
