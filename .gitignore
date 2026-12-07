@@ -22,3 +22,8 @@ results/*_preds.json
 
 # Kişisel çalışma notları
 notes/
+
+# ROS 2 derleme çıktıları
+ros2/build/
+ros2/install/
+ros2/log/

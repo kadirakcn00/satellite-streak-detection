@@ -15,8 +15,8 @@ Simüle teleskop → etiketli sentetik görüntüler → tespit modeli → TLE/S
 | 1 | Sentetik görüntü üretici + 5000 görüntülük veri seti | ✅ |
 | 2 | Tespit: Hough + YOLO-OBB + U-Net, karşılaştırma | ✅ |
 | 3 | TLE/SGP4 ile uydu kimliği ve yörünge tahmini | ✅ |
-| 4 | Gerçek arşiv görüntüleriyle test | ⏳ |
-| 5 | ROS 2 + Gazebo ile teleskop montürü ve uydu takibi | ⏳ |
+| 4 | Gerçek teleskop görüntüleriyle test (sentetikten gerçeğe) | ✅ |
+| 5 | ROS 2 ile alt-az teleskop montürü ve uydu takibi (PID) | ✅ |
 
 ## Sentetik veri
 
@@ -51,6 +51,29 @@ Gerçek TLE kataloğundan (~15.800 aktif uydu) görüş alanından geçen uydula
 
 ![Konum tahmini](docs/step3_4_predict.png)
 
+## Gerçek görüntüler
+
+Yalnızca sentetik veriyle eğitilen dedektörler, hiç görmedikleri gerçek akıllı teleskop görüntülerinde ([StreaksYoloDataset](https://doi.org/10.5281/zenodo.14047944), Parisot & Jaziri, CC BY 4.0; test bölümü, 333 görüntü / 225 iz) denendi.
+
+| Yöntem | Precision | Recall | F1 |
+|---|---|---|---|
+| Hough | 0.12 | 0.69 | 0.20 |
+| YOLO11n-OBB | **0.90** | 0.71 | 0.79 |
+| U-Net | 0.89 | **0.74** | **0.81** |
+
+Öğrenen modeller gerçeğe büyük ölçüde taşınıyor; Hough ise JPEG gürültüsünde çok sayıda yanlış çizgi buluyor.
+
+![Gerçek veri](docs/step4_real.png)
+
+## Montür ve takip
+
+İki eksenli alt-az montür (eksen dinamiği, motor ivme/hız sınırı, sürtünme, enkoder) 100 Hz PID ile kimliği bulunan uyduyu takip eder. Aynı model hem çevrimdışı deneyde hem ROS 2 paketinde (`ros2/src/telescope_mount`: URDF, hedef yayıncısı, montür simülatörü, RViz) kullanılır.
+
+- **Kontrol hatası** (montür − hedef): PD 1.4″, PID 0.4″; toplam hatayı belirleyen kontrol değil, hedef tahmini
+- **119 uydu, 60 s:** düzeltilmiş hedefle toplam hata ~7″; ham TLE ile ~590″. Başucundan geçen uydu azimut hız sınırına takılır
+
+![Takip](docs/step5_tracking.png)
+
 ## Kullanım
 
 ```bash
@@ -68,4 +91,13 @@ python3 orbit/sky_map.py                                # görünür uydular (sk
 python3 orbit/real_passes.py --n 200                    # gerçek geçişlerden kareler
 python3 orbit/identify.py                               # izden uydu kimliği
 python3 orbit/predict.py                                # sonraki konum tahmini
+python3 real/evaluate_real.py --data <StreaksYoloDataset>/test  # gerçek görüntüler
+python3 mount/track_sim.py                              # montür takibi (çevrimdışı)
+```
+
+ROS 2 (Humble):
+
+```bash
+cd ros2 && colcon build --symlink-install && source install/setup.bash
+ros2 launch telescope_mount track.launch.py             # RViz'de montür uyduyu takip eder
 ```

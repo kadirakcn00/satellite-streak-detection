@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<!--
+  Alt-az teleskop montürü.
+  Çerçeve "horizon": x = kuzey, y = batı, z = yukarı (sağ el kuralı).
+  az_joint : dikey eksen, azimut kuzeyden doğuya (saat yönü) -> eksen -z
+  alt_joint: yatay eksen, yükseklik ufuktan yukarı           -> eksen -y
+  Eklem açıları doğrudan (alt, az) radyandır.
+-->
+<robot name="telescope_mount">
+  <material name="pier"><color rgba="0.35 0.35 0.38 1"/></material>
+  <material name="fork"><color rgba="0.15 0.35 0.65 1"/></material>
+  <material name="tube"><color rgba="0.92 0.92 0.92 1"/></material>
+  <material name="lens"><color rgba="0.1 0.1 0.1 1"/></material>
+
+  <link name="horizon"/>
+
+  <link name="pier">
+    <visual>
+      <origin xyz="0 0 0.4"/>
+      <geometry><cylinder radius="0.08" length="0.8"/></geometry>
+      <material name="pier"/>
+    </visual>
+  </link>
+  <joint name="horizon_to_pier" type="fixed">
+    <parent link="horizon"/><child link="pier"/>
+  </joint>
+
+  <link name="az_link">
+    <visual>
+      <origin xyz="0 0 0.03"/>
+      <geometry><cylinder radius="0.14" length="0.06"/></geometry>
+      <material name="fork"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.16 0.2"/>
+      <geometry><box size="0.06 0.03 0.36"/></geometry>
+      <material name="fork"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.16 0.2"/>
+      <geometry><box size="0.06 0.03 0.36"/></geometry>
+      <material name="fork"/>
+    </visual>
+  </link>
+  <joint name="az_joint" type="continuous">
+    <parent link="pier"/><child link="az_link"/>
+    <origin xyz="0 0 0.8"/>
+    <axis xyz="0 0 -1"/>
+  </joint>
+
+  <link name="alt_link">
+    <visual>
+      <origin xyz="0.1 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.07" length="0.6"/></geometry>
+      <material name="tube"/>
+    </visual>
+    <visual>
+      <origin xyz="0.405 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.072" length="0.01"/></geometry>
+      <material name="lens"/>
+    </visual>
+  </link>
+  <joint name="alt_joint" type="revolute">
+    <parent link="az_link"/><child link="alt_link"/>
+    <origin xyz="0 0 0.32"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0.0873" upper="1.5708" effort="20" velocity="0.17"/>
+  </joint>
+
+  <!-- Optik eksen: kamera bu çerçevenin +x yönüne bakar -->
+  <link name="camera"/>
+  <joint name="alt_to_camera" type="fixed">
+    <parent link="alt_link"/><child link="camera"/>
+    <origin xyz="0.41 0 0"/>
+  </joint>
+</robot>
