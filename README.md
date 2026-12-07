@@ -14,7 +14,7 @@ Simüle teleskop → etiketli sentetik görüntüler → tespit modeli → TLE/S
 |---|---|---|
 | 1 | Sentetik görüntü üretici + 5000 görüntülük veri seti | ✅ |
 | 2 | Tespit: Hough + YOLO-OBB + U-Net, karşılaştırma | ✅ |
-| 3 | TLE/SGP4 ile uydu kimliği ve yörünge tahmini | ⏳ |
+| 3 | TLE/SGP4 ile uydu kimliği ve yörünge tahmini | ✅ |
 | 4 | Gerçek arşiv görüntüleriyle test | ⏳ |
 | 5 | ROS 2 + Gazebo ile teleskop montürü ve uydu takibi | ⏳ |
 
@@ -42,6 +42,15 @@ Hough düz çizgileri iyi buluyor ama ne olduklarını ayırt edemiyor. YOLO-OBB
 
 ![Karşılaştırma](docs/step2_compare.png)
 
+## Kimlik ve yörünge
+
+Gerçek TLE kataloğundan (~15.800 aktif uydu) görüş alanından geçen uydular SGP4 ile hesaplanıp sentetik karelere yerleştirilir. Tespit edilen iz, o anda kadrajın yakınındaki adaylarla doğrultusuna göre eşleştirilir; izin uç noktaları TLE'nin zaman hatasını düzeltmek için kullanılır.
+
+- **Kimlik:** U-Net'in bulduğu 129 izin 129'u doğru uyduya bağlandı (kare başına ~100 aday); 10 s zaman ve 180″ yönelim hatasına dayanıklı
+- **Tahmin:** 3 günlük TLE ile hata ~600″; tek bir 2 s'lik kareyle düzeltince 10 dakika boyunca ~5–8″
+
+![Konum tahmini](docs/step3_4_predict.png)
+
 ## Kullanım
 
 ```bash
@@ -55,4 +64,8 @@ python3 detect/yolo_predict.py --split test             # YOLO değerlendirmesi
 python3 detect/unet.py --epochs 30                      # U-Net eğitimi
 python3 detect/unet_predict.py --split test             # U-Net değerlendirmesi
 python3 detect/make_demo.py                             # demo GIF
+python3 orbit/sky_map.py                                # görünür uydular (skyfield)
+python3 orbit/real_passes.py --n 200                    # gerçek geçişlerden kareler
+python3 orbit/identify.py                               # izden uydu kimliği
+python3 orbit/predict.py                                # sonraki konum tahmini
 ```
