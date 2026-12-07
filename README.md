@@ -16,7 +16,7 @@ Simüle teleskop → etiketli sentetik görüntüler → tespit modeli → TLE/S
 | 2 | Tespit: Hough + YOLO-OBB + U-Net, karşılaştırma | ✅ |
 | 3 | TLE/SGP4 ile uydu kimliği ve yörünge tahmini | ✅ |
 | 4 | Gerçek teleskop görüntüleriyle test (sentetikten gerçeğe) | ✅ |
-| 5 | ROS 2 ile alt-az teleskop montürü ve uydu takibi (PID) | ✅ |
+| 5 | ROS 2 + Gazebo ile alt-az teleskop montürü ve uydu takibi (PID) | ✅ |
 
 ## Sentetik veri
 
@@ -67,10 +67,11 @@ Yalnızca sentetik veriyle eğitilen dedektörler, hiç görmedikleri gerçek ak
 
 ## Montür ve takip
 
-İki eksenli alt-az montür (eksen dinamiği, motor ivme/hız sınırı, sürtünme, enkoder) 100 Hz PID ile kimliği bulunan uyduyu takip eder. Aynı model hem çevrimdışı deneyde hem ROS 2 paketinde (`ros2/src/telescope_mount`: URDF, hedef yayıncısı, montür simülatörü, RViz) kullanılır.
+İki eksenli alt-az montür (eksen dinamiği, motor ivme/hız sınırı, sürtünme, enkoder) 100 Hz PID ile kimliği bulunan uyduyu takip eder. Aynı model hem çevrimdışı deneyde hem ROS 2 paketinde (`ros2/src/telescope_mount`: URDF, hedef yayıncısı, montür simülatörü, RViz) kullanılır. Gazebo sürümünde fizik Gazebo'da, motorlar `ros2_control` tork arayüzüyle sürülür; PID 500 Hz'de çalışır.
 
 - **Kontrol hatası** (montür − hedef): PD 1.4″, PID 0.4″; toplam hatayı belirleyen kontrol değil, hedef tahmini
 - **119 uydu, 60 s:** düzeltilmiş hedefle toplam hata ~7″; ham TLE ile ~590″. Başucundan geçen uydu azimut hız sınırına takılır
+- **Gazebo:** kontrol hatası 0.01″, toplam 2.0″ (örnek geçiş); düğümler arası ~15 ms gecikme zaman damgasıyla ileri kestirilerek giderildi
 
 ![Takip](docs/step5_tracking.png)
 
@@ -100,4 +101,5 @@ ROS 2 (Humble):
 ```bash
 cd ros2 && colcon build --symlink-install && source install/setup.bash
 ros2 launch telescope_mount track.launch.py             # RViz'de montür uyduyu takip eder
+ros2 launch telescope_mount gazebo.launch.py            # Gazebo fiziğiyle (gazebo_ros, ros2_control)
 ```

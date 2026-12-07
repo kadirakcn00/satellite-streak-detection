@@ -6,8 +6,8 @@ TLE + SGP4 + tek karelik gözlem düzeltmesi. ROS tarafında skyfield gerekmesin
 diye burada yalnızca örneklenmiş yol okunur.
 
 Yayınlar:
-    /mount/target     std_msgs/Float64MultiArray  [alt, az, alt_v, az_v, alt_a, az_a] (rad, rad/s, rad/s²)
-    /satellite/true   std_msgs/Float64MultiArray  [alt, az] gerçek konum (hata ölçümü için)
+    /mount/target     std_msgs/Float64MultiArray  [alt, az, alt_v, az_v, alt_a, az_a, t] (rad, rad/s, rad/s², s)
+    /satellite/true   std_msgs/Float64MultiArray  [alt, az, t_yol, alt_v, az_v, t] gerçek konum (hata ölçümü için)
     /satellite/marker visualization_msgs/Marker    gerçek uydu yönü (RViz)
 """
 
@@ -42,7 +42,8 @@ class TargetPublisher(Node):
         alt, az = np.radians(tr["target_alt_deg"]), np.radians(tr["target_az_deg"])
         v_alt, v_az = np.gradient(alt, self.t), np.gradient(az, self.t)
         self.cols = np.stack([alt, az, v_alt, v_az, np.gradient(v_alt, self.t), np.gradient(v_az, self.t)])
-        self.true = np.stack([np.radians(tr["true_alt_deg"]), np.radians(tr["true_az_deg"])])
+        ta, tz = np.radians(tr["true_alt_deg"]), np.radians(tr["true_az_deg"])
+        self.true = np.stack([ta, tz, np.gradient(ta, self.t), np.gradient(tz, self.t)])
         self.pub_t = self.create_publisher(Float64MultiArray, "/mount/target", 10)
         self.pub_true = self.create_publisher(Float64MultiArray, "/satellite/true", 10)
         self.pub_m = self.create_publisher(Marker, "/satellite/marker", 10)
@@ -57,8 +58,9 @@ class TargetPublisher(Node):
         el = min(el, self.t[-1])
         ref = [float(np.interp(el, self.t, c)) for c in self.cols]
         tru = [float(np.interp(el, self.t, c)) for c in self.true]
-        self.pub_t.publish(Float64MultiArray(data=ref))
-        self.pub_true.publish(Float64MultiArray(data=tru + [el]))
+        now = self.get_clock().now().nanoseconds * 1e-9
+        self.pub_t.publish(Float64MultiArray(data=ref + [now]))    # son eleman: örneğin zaman damgası (s)
+        self.pub_true.publish(Float64MultiArray(data=tru[:2] + [el] + tru[2:] + [now]))   # alt, az, t_yol, alt_v, az_v, damga
         m = Marker()
         m.header.frame_id = "horizon"
         m.header.stamp = self.get_clock().now().to_msg()

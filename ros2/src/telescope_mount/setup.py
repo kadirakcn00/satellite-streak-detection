@@ -14,6 +14,7 @@ setup(
         ("share/" + package_name + "/launch", glob("launch/*.py")),
         ("share/" + package_name + "/rviz", glob("rviz/*")),
         ("share/" + package_name + "/tracks", glob("tracks/*.json")),
+        ("share/" + package_name + "/config", glob("config/*.yaml")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -23,6 +24,7 @@ setup(
         "console_scripts": [
             "target_publisher = telescope_mount.target_publisher:main",
             "mount_sim = telescope_mount.mount_sim:main",
+            "gazebo_tracker = telescope_mount.gazebo_tracker:main",
         ],
     },
 )

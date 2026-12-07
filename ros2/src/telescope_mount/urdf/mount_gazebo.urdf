@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<!--
+  Gazebo sürümü: mount.urdf + kütle/eylemsizlik + eklem sürtünmesi + ros2_control.
+  Çerçeve "horizon": x = kuzey, y = batı, z = yukarı. Eklem açıları doğrudan (az, alt).
+  Tüp, yükseklik ekseni üzerinde dengeli (ağırlık merkezi eksende), gerçek teleskoplar gibi.
+  Motorlar tork (effort) arayüzüyle sürülür; PID bizim düğümümüzde (gazebo_tracker).
+  __CONTROLLERS__ launch dosyasında controllers.yaml yoluyla değiştirilir.
+-->
+<robot name="telescope_mount">
+  <link name="world"/>
+  <link name="horizon"/>
+  <joint name="world_to_horizon" type="fixed">
+    <parent link="world"/><child link="horizon"/>
+  </joint>
+
+  <link name="pier">
+    <inertial>
+      <origin xyz="0 0 0.4"/>
+      <mass value="20"/>
+      <inertia ixx="1.1" iyy="1.1" izz="0.064" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.4"/>
+      <geometry><cylinder radius="0.08" length="0.8"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.4"/>
+      <geometry><cylinder radius="0.08" length="0.8"/></geometry>
+    </collision>
+  </link>
+  <joint name="horizon_to_pier" type="fixed">
+    <parent link="horizon"/><child link="pier"/>
+  </joint>
+
+  <!-- Çatal: 2 kg. Azimut ekseni etrafında eylemsizlik ~0.03 kg m² -->
+  <link name="az_link">
+    <inertial>
+      <origin xyz="0 0 0.15"/>
+      <mass value="2.0"/>
+      <inertia ixx="0.03" iyy="0.03" izz="0.03" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.03"/>
+      <geometry><cylinder radius="0.14" length="0.06"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0.16 0.2"/>
+      <geometry><box size="0.06 0.03 0.36"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.16 0.2"/>
+      <geometry><box size="0.06 0.03 0.36"/></geometry>
+    </visual>
+  </link>
+  <joint name="az_joint" type="continuous">
+    <parent link="pier"/><child link="az_link"/>
+    <origin xyz="0 0 0.8"/>
+    <axis xyz="0 0 -1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+
+  <!-- Tüp: 3 kg, 0.6 m. Ağırlık merkezi eksende (dengeli); eylemsizlik m(3r²+L²)/12 ≈ 0.094 -->
+  <link name="alt_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="3.0"/>
+      <inertia ixx="0.0074" iyy="0.094" izz="0.094" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.1 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.07" length="0.6"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0.405 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.072" length="0.01"/></geometry>
+    </visual>
+  </link>
+  <joint name="alt_joint" type="revolute">
+    <parent link="az_link"/><child link="alt_link"/>
+    <origin xyz="0 0 0.32"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0.0873" upper="1.5708" effort="5" velocity="0.5"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+
+  <link name="camera"/>
+  <joint name="alt_to_camera" type="fixed">
+    <parent link="alt_link"/><child link="camera"/>
+    <origin xyz="0.41 0 0"/>
+  </joint>
+
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <joint name="az_joint">
+      <command_interface name="effort">
+        <param name="min">-3</param><param name="max">3</param>
+      </command_interface>
+      <state_interface name="position"><param name="initial_value">3.5</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="alt_joint">
+      <command_interface name="effort">
+        <param name="min">-3</param><param name="max">3</param>
+      </command_interface>
+      <state_interface name="position"><param name="initial_value">0.8</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <parameters>__CONTROLLERS__</parameters>
+    </plugin>
+  </gazebo>
+  <gazebo reference="pier"><material>Gazebo/DarkGrey</material></gazebo>
+  <gazebo reference="az_link"><material>Gazebo/Blue</material></gazebo>
+  <gazebo reference="alt_link"><material>Gazebo/White</material></gazebo>
+</robot>
