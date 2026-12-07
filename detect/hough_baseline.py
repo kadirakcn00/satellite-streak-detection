@@ -203,20 +203,21 @@ def merge_segments(segs, ang_tol=3.0, off_tol=12.0, gap_tol=150.0):
     return merged
 
 
-def detect(raw, p: HoughParams = HoughParams(), debug=False):
-    z = preprocess(raw, p)
-    binary = (z > p.z_thresh).astype(np.uint8)
-    binary = remove_stars(binary, z, p)
+def hough_segments(binary, weight, p: HoughParams):
+    """
+    İkili görüntüden iteratif Hough ile doğru parçaları çıkarır (birleştirmeden önce).
+    weight: piksel ağırlığı (Hough'ta z değeri, U-Net'te sınıf olasılığı).
+    """
     work = binary.copy()
     fill = max(float(binary.mean()), 1e-4)      # yıldızsız görüntüde piksel doluluk oranı
     segs = []
     for _ in range(p.max_iter):
         lines = cv2.HoughLinesWithAccumulator(work, 1, np.pi / 360, p.hough_votes)
-        if lines is None:
+        if lines is None or lines.size == 0:           # OpenCV 5: None yerine boş dizi
             break
-        rho, theta, votes = lines[0, 0]
+        rho, theta, votes = lines.reshape(-1, 3)[0]   # OpenCV 4 ve 5 farklı şekil döndürür
         ys, xs = np.nonzero(work)
-        zs = z[ys, xs]
+        zs = weight[ys, xs]
         seg, used = extract_segment(ys.astype(float), xs.astype(float), zs, rho, theta, p, fill)
         if seg is not None:
             segs.append(seg)
@@ -233,7 +234,14 @@ def detect(raw, p: HoughParams = HoughParams(), debug=False):
         else:
             # Zayıf doğru: bant pikselleri gürültü, sil ki tekrar seçilmesin
             work[ys[used], xs[used]] = 0
-    segs = merge_segments(segs)
+    return segs
+
+
+def detect(raw, p: HoughParams = HoughParams(), debug=False):
+    z = preprocess(raw, p)
+    binary = (z > p.z_thresh).astype(np.uint8)
+    binary = remove_stars(binary, z, p)
+    segs = merge_segments(hough_segments(binary, z, p))
     if debug:
         return segs, {"z": z, "binary_raw": (z > p.z_thresh).astype(np.uint8), "binary": binary}
     return segs

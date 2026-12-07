@@ -1,0 +1,4 @@
+{
+  "conf": 0.3,
+  "weights": "runs/unet/unet/best.pt"
+}
