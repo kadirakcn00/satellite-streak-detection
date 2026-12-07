@@ -1,0 +1,23 @@
+# Adım 3 — yörünge ayarları
+
+observer:                  # gözlem noktası (enlem/boylam derece, rakım metre)
+  lat_deg: 39.78
+  lon_deg: 41.23
+  elevation_m: 3170
+
+visibility:
+  min_altitude_deg: 15     # ufka çok yakın uydular atmosferde kaybolur
+  max_sun_altitude_deg: -6 # gözlemci en az sivil alacakaranlıkta olmalı (gökyüzü karanlık)
+
+tle:
+  # CelesTrak: herkese açık güncel yörünge elemanları (TLE formatında)
+  url: "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle"
+  cache_dir: data/orbit       # git dışı
+  max_age_hours: 24           # bundan eski önbellek yeniden indirilir
+
+camera:                       # 3.2'de kullanılacak
+  size_px: 512
+  pixel_scale_arcsec: 5.0     # 512 px x 5" = 0.71° görüş alanı
+  exposure_s: 2.0
+
+timezone_offset_h: 3        # grafiklerde yerel saat (UTC+3)
