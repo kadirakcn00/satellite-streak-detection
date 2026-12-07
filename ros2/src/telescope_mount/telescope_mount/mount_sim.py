@@ -13,7 +13,9 @@ import math
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
+from geometry_msgs.msg import Point
 from std_msgs.msg import Float64, Float64MultiArray
+from visualization_msgs.msg import Marker
 
 from telescope_mount.mount_model import ARCSEC, AltAzMount, PIDGains, pointing_error
 
@@ -31,6 +33,7 @@ class MountSim(Node):
         self.pub_js = self.create_publisher(JointState, "/joint_states", 10)
         self.pub_pe = self.create_publisher(Float64, "/mount/pointing_error", 10)
         self.pub_te = self.create_publisher(Float64, "/mount/tracking_error", 10)
+        self.pub_bs = self.create_publisher(Marker, "/mount/boresight", 10)   # teleskobun baktığı yön (RViz)
         self.create_timer(1.0 / self.m.control_hz, self.tick)
         self.n = 0
 
@@ -71,6 +74,7 @@ class MountSim(Node):
         js.position = [az, alt]
         js.velocity = [self.m.az.omega, self.m.alt.omega]
         self.pub_js.publish(js)
+        self.publish_boresight(alt, az, js.header.stamp)
         self.pub_te.publish(Float64(data=float(pointing_error(alt, az, r_end[0], r_end[1]) / ARCSEC)))
         if T is not None:
             pe = float(pointing_error(alt, az, T[0], T[1]) / ARCSEC)
@@ -79,6 +83,19 @@ class MountSim(Node):
             if self.n % 500 == 0:
                 self.get_logger().info(f"t = {T[2]:5.1f} s | yükseklik {math.degrees(alt):5.1f}° "
                                        f"azimut {math.degrees(az) % 360:6.1f}° | hata {pe:7.1f}″")
+
+
+    def publish_boresight(self, alt, az, stamp):
+        """Yükseklik ekseninden (z = 1.12 m) bakış yönünde 3 m'lik çizgi."""
+        m = Marker()
+        m.header.frame_id, m.header.stamp = "horizon", stamp
+        m.ns, m.id, m.type, m.action = "boresight", 0, Marker.LINE_LIST, Marker.ADD
+        m.scale.x = 0.015
+        m.color.r, m.color.g, m.color.b, m.color.a = 0.3, 0.85, 1.0, 0.9
+        m.pose.orientation.w = 1.0
+        d = (math.cos(alt) * math.cos(az), -math.cos(alt) * math.sin(az), math.sin(alt))
+        m.points = [Point(x=0.0, y=0.0, z=1.12), Point(x=3 * d[0], y=3 * d[1], z=1.12 + 3 * d[2])]
+        self.pub_bs.publish(m)
 
 
 def main():

@@ -31,7 +31,8 @@ def generate_launch_description():
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(str(Path(get_package_share_directory("gazebo_ros")) / "launch/gazebo.launch.py")),
-        launch_arguments={"gui": LaunchConfiguration("gui"), "verbose": "false"}.items())
+        launch_arguments={"gui": LaunchConfiguration("gui"), "verbose": "false",
+                          "world": str(share / "worlds/observatory.world")}.items())
     rsp = Node(package="robot_state_publisher", executable="robot_state_publisher",
                parameters=[{"robot_description": urdf}, sim])
     spawn = Node(package="gazebo_ros", executable="spawn_entity.py",

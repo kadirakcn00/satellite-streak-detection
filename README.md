@@ -75,6 +75,19 @@ Yalnızca sentetik veriyle eğitilen dedektörler, hiç görmedikleri gerçek ak
 
 ![Takip](docs/step5_tracking.png)
 
+**Neden ROS 2 ve Gazebo?** İlk dört adım "uydu nerede olacak?" sorusunu cevaplıyor; bir teleskop için asıl soru "teleskobu oraya çevirip uyduyu kadrajda tutabilir miyim?". Bunu motor gücü, eylemsizlik, sürtünme ve gecikme olmadan cevaplamak mümkün değil. Gazebo montürü fiziksel bir cisim olarak simüle ediyor; ROS 2 ise gerçek robot ve teleskop sistemlerinde kullanılan iletişim katmanı. Böylece formülde görünmeyen sorunlar ortaya çıktı ve çözüldü: başucu problemi, integral doyması, ~15 ms mesaj gecikmesinin yarattığı ~25″ hata. Gerçek montüre geçerken yalnızca Gazebo'nun yerine motor sürücüsü takılır; hedef yayıncısı ve PID düğümü aynen kalır.
+
+![ROS 2](docs/step5_ros2.png)
+
+## Geliştirme notları
+
+- **Döngüyü kapatmak:** Gazebo'ya kamera sensörü ekleyip montür dönerken canlı görüntüde U-Net ile izi bulmak (şu an hedef yol önceden hesaplanıyor)
+- **Gerçek veriye uyum:** StreaksYoloDataset'in eğitim bölümüyle ince ayar; sentetik gürültü modeline JPEG sıkıştırma ve istifleme etkisi eklemek
+- **Daha iyi tahmin:** birden fazla kareyle yörünge düzeltmesi (yalnız iz boyu değil, dik yönde de)
+- **GEO modu:** yıldız takibi kapalı çekim (GEO nokta, yıldızlar iz); ekvatoral montürle başucu problemini karşılaştırmak
+- **Gerçek donanım:** küçük bir step motorlu montürle `ros2_control` donanım eklentisi yazıp aynı düğümleri gerçek gökyüzünde denemek
+- **Veri biçimi:** FITS kaydetme ve gerçek CCD (16-bit ham) arşiv görüntüleriyle test
+
 ## Kullanım
 
 ```bash

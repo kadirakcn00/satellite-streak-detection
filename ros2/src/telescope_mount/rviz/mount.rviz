@@ -8,7 +8,8 @@ Visualization Manager:
       Name: Grid
       Enabled: true
       Cell Size: 0.5
-      Plane Cell Count: 10
+      Plane Cell Count: 12
+      Color: 90; 95; 120
     - Class: rviz_default_plugins/RobotModel
       Name: RobotModel
       Enabled: true
@@ -16,24 +17,34 @@ Visualization Manager:
         Value: /robot_description
     - Class: rviz_default_plugins/TF
       Name: TF
-      Enabled: true
-      Show Names: false
-      Marker Scale: 0.3
+      Enabled: false
     - Class: rviz_default_plugins/Marker
       Name: Satellite
       Enabled: true
       Topic:
         Value: /satellite/marker
+    - Class: rviz_default_plugins/Marker
+      Name: Boresight
+      Enabled: true
+      Topic:
+        Value: /mount/boresight
   Global Options:
     Fixed Frame: horizon
-    Background Color: 20; 22; 34
+    Background Color: 18; 20; 32
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 4.5
-      Pitch: 0.45
-      Yaw: 2.4
+      Distance: 6.2
+      Pitch: 0.32
+      Yaw: 1.2
       Focal Point:
-        X: 0
-        Y: 0
-        Z: 0.9
+        X: -1.0
+        Y: 0.3
+        Z: 1.9
+Window Geometry:
+  Displays:
+    collapsed: true
+  Width: 1500
+  Height: 950
+  X: 60
+  Y: 60

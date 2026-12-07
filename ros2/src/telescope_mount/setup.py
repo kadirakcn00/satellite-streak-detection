@@ -15,6 +15,7 @@ setup(
         ("share/" + package_name + "/rviz", glob("rviz/*")),
         ("share/" + package_name + "/tracks", glob("tracks/*.json")),
         ("share/" + package_name + "/config", glob("config/*.yaml")),
+        ("share/" + package_name + "/worlds", glob("worlds/*.world")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
